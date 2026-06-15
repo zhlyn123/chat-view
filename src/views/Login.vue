@@ -10,9 +10,10 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useUserStore } from "../stores/user";
+import { getApiErrorMessage } from "../api";
 
 const router = useRouter();
 const store = useUserStore();
@@ -22,11 +23,20 @@ const password = ref("");
 const error = ref("");
 
 const loginUser = async () => {
-  await store.login(username.value, password.value);
-  router.push("/chat");
+  error.value = "";
+  try {
+    await store.login(username.value, password.value);
+    router.push("/chat");
+  } catch (err) {
+    error.value = getApiErrorMessage(err, "登录失败");
+  }
 };
 
 const goRegister = () => router.push("/register");
+
+onMounted(() => {
+  if (store.token) router.push("/chat");
+});
 </script>
 
 <style>
